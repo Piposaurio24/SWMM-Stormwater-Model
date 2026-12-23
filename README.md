@@ -44,7 +44,7 @@ Denver updates its layers, so a later download can differ from the one used here
 | `data/raw/` | Downloads, not in Git; the scripts fetch them again |
 | `data/processed/` | The study area's network as the city records it, and the ranking of outfalls |
 | `data/proposed_fixes.csv` | Every proposed change to the city's data |
-| `docs/` | The [project guide (PDF)](docs/SWMM_Stormwater_Model_project_guide.pdf), which explains the terms, the plan and progress, and the data gaps |
+| `docs/` | The [project guide (PDF)](docs/SWMM_Stormwater_Model_project_guide.pdf), which explains the terms, the plan and progress; the [criteria](docs/criteria.md) the model is checked against; and the [data gaps](docs/data_gaps.md) |
 | `tests/` | pytest; run on every push with ruff |
 
 ## Sources

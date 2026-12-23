@@ -444,7 +444,14 @@ STAGES = [
                     "<b>Finding:</b> Denver's minor storm depends on land use. It is the 2-year storm for "
                     "residential and open space, but the <b>5-year</b> for commercial, industrial and sump "
                     "locations. The 5-year has been added to the plan.",
-                    "<b>Still to do:</b> the reading itself and docs/criteria.md.",
+                    f"<b>Drafted:</b> {code('docs/criteria.md')} lists every check, its limit, its page in Denver's manual and "
+                    "how the model will test it.",
+                    "<b>Finding:</b> Denver calls for a special design wherever a drain drops more than 8 ft. The drop "
+                    "inferred at manhole 16775 is about 26 ft, so if it is real there should be drawings of it.",
+                    "<b>Pitfall:</b> SWMM works out friction but not the losses at manholes and bends, which Denver "
+                    "requires. They have to be entered pipe by pipe.",
+                    "<b>Still to do:</b> confirm the two choices at the end of docs/criteria.md, and read the MHFD, "
+                    "CUHP and SWMM manuals.",
                 ],
             ),
             (
@@ -513,7 +520,7 @@ STAGES = [
                 "Criteria table written",
                 "Download script works on a clean clone",
             ],
-            "Where it stands: not met yet. The map and the download scripts are done; docs/criteria.md is still to be written.",
+            "Where it stands: all three are in place. The criteria table is a draft with two choices to confirm.",
         ),
     },
     {
@@ -754,8 +761,8 @@ NEXT_ACTIONS = [
     "docs/data_gaps.md explains each rule.",
     "<b>Ask Denver Wastewater for the as-built drawings</b> of the trunk line between manholes 16775 and 17252. They "
     "would replace the least certain numbers in the model.",
-    "<b>Write docs/criteria.md (step 1)</b> from the reading, starting from the table in section 3. It is the last "
-    "part of Checkpoint 1.",
+    "<b>Review docs/criteria.md</b> and confirm its two choices: which minor storm applies to pipes serving mixed land "
+    "uses, and which storm the energy line is checked in.",
 ]
 
 
@@ -1136,7 +1143,10 @@ def story(demo: dict) -> list:
         KeepTogether(
             [
                 P("The criteria", "h2"),
-                P("Denver's April 2024 manual sets these limits. A pipe model can test all but the last two:"),
+                P(
+                    "Denver's April 2024 manual sets these limits. A pipe model can test all but the last two. "
+                    "docs/criteria.md has the full list:"
+                ),
                 table(
                     [
                         ["Check", "Limit", "Section"],
@@ -1155,7 +1165,11 @@ def story(demo: dict) -> list:
                             "No curb overtopping",
                             "7.3",
                         ],
-                        ["Street depth, major storm", "At most 12 in at the gutter", "7.3"],
+                        [
+                            "Street depth, major storm",
+                            "At most 12 in at the gutter; on arterials, not above the crown",
+                            "7.3",
+                        ],
                     ],
                     [2.4 * inch, 3.4 * inch, 0.7 * inch],
                 ),
@@ -1228,7 +1242,7 @@ with Simulation("model/design_100yr.inp") as sim:
                 table(
                     [
                         ["Path", "Contents", "Status"],
-                        ["docs/", "This guide, build_guide.py and the figures; criteria.md to come", "Started"],
+                        ["docs/", "This guide, build_guide.py, the figures, criteria.md and data_gaps.md", "Started"],
                         ["requirements.txt", "The Python packages, at exact versions", "Done"],
                         ["data/raw/", "Downloads, kept out of Git; the scripts fetch them again", "Started"],
                         [
