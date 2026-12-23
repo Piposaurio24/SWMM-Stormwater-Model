@@ -31,7 +31,7 @@ def main() -> None:
     for low, high, width in ((0, 24, 1.2), (24, 40, 2.2), (40, 999, 3.4)):
         part = pipes[(pipes.height.fillna(18) >= low) & (pipes.height.fillna(18) < high)]
         part.plot(ax=ax, color="#257de0", lw=width, label="Modelled pipe (thicker is larger)" if low == 24 else None)
-    pipes[fixed].plot(ax=ax, color="#c4472b", lw=2.6, label="Modelled pipe with a proposed fix")
+    pipes[fixed].plot(ax=ax, color="#c4472b", lw=2.6, label="Modelled pipe with a corrected value")
     ax.plot(*inlets.T, "o", color="#191919", ms=1.7, ls="", label="Inlet")
     ax.plot(*end[:2], "^", color="#191919", ms=11, ls="", label="Outfall to the South Platte River")
     x0, y0, x1, y1 = boundary.total_bounds

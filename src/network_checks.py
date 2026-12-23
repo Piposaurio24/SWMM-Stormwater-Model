@@ -20,6 +20,7 @@ FIXES = ROOT / "data" / "proposed_fixes.csv"
 FIELDS = ["upelev", "downelev", "width", "height"]
 UPHILL_TOLERANCE = 0.05  # ft
 STEP_TOLERANCE = 0.1  # ft
+SAME = 0.005  # ft; the city records hundredths
 
 
 def load_pipes() -> gpd.GeoDataFrame:
@@ -38,7 +39,7 @@ def apply_fixes(pipes: gpd.GeoDataFrame, ground: pd.Series, fixes: pd.DataFrame)
     for f in fixes.itertuples():
         on_node = f.field == "ground_elevation"
         now = ground.at[f.record] if on_node else pipes.at[f.record, f.field]
-        if not np.isclose(now, f.recorded, equal_nan=True):
+        if not np.isclose(now, f.recorded, rtol=0, atol=SAME, equal_nan=True):
             raise ValueError(f"{f.record}.{f.field} is {now} in the city's data, not {f.recorded}: review the fix")
         if on_node:
             ground.at[f.record] = f.proposed

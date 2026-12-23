@@ -450,8 +450,9 @@ STAGES = [
                     "inferred at manhole 16775 is about 26 ft, so if it is real there should be drawings of it.",
                     "<b>Pitfall:</b> SWMM works out friction but not the losses at manholes and bends, which Denver "
                     "requires. They have to be entered pipe by pipe.",
-                    "<b>Still to do:</b> confirm the two choices at the end of docs/criteria.md, and read the MHFD, "
-                    "CUHP and SWMM manuals.",
+                    "<b>Decided:</b> every pipe is shown for the 2- and 5-year storms, and judged by the 5-year if more than "
+                    "half its area is commercial or industrial, or if it serves a sump. The energy line uses the same storm.",
+                    "<b>Still to do:</b> read the MHFD, CUHP and SWMM manuals.",
                 ],
             ),
             (
@@ -477,8 +478,8 @@ STAGES = [
                     "compared with.",
                     f"<b>What is modelled:</b> 224 of the 659 pipes, 8.1 miles ({code('src/study_area.py')}). Private "
                     "storage tanks, and the 3–4 in pipes that drain them, are left out.",
-                    f"<b>Gaps:</b> 28 changes to 21 records are proposed in {code('data/proposed_fixes.csv')}, each with "
-                    "its rule, reason and confidence. They are applied in step 4.",
+                    f"<b>Gaps:</b> 28 changes to 21 records were proposed in {code('data/proposed_fixes.csv')}, each with "
+                    "its rule, reason and confidence. They were approved and applied in step 4.",
                     "<b>Finding:</b> several gaps are not missing data but values at the wrong end of a pipe, or "
                     "worked out with the slope's sign reversed.",
                     "<b>Finding:</b> just above the outlet the trunk line reaches a bluff where the ground falls 23 ft. "
@@ -520,7 +521,7 @@ STAGES = [
                 "Criteria table written",
                 "Download script works on a clean clone",
             ],
-            "Where it stands: all three are in place. The criteria table is a draft with two choices to confirm.",
+            "Where it stands: met.",
         ),
     },
     {
@@ -529,23 +530,28 @@ STAGES = [
             (
                 4,
                 "Clean the network GIS",
-                "planned",
+                "done",
                 "Turn the city's map layers into a connected network that water can flow through.",
                 [
-                    "Snap pipe ends to manholes, and fix flow direction and gaps. The mains name the node at each "
-                    "end, which is safer to join on than location alone.",
-                    "Fill missing diameters and inverts by a stated rule, such as minimum slope or the upstream "
-                    "size, and flag every filled value.",
-                    "Use Manning's n = 0.013 for concrete pipe, and look up a value for the PVC, clay and "
-                    "corrugated metal pipes.",
-                    "<b>Watch for typing errors:</b> one record drops 102 ft in 132 ft of pipe, an 81% slope. It "
-                    "looks like a wrong digit (5,350 for 5,250). Missing values are easy to find; wrong ones need "
-                    "a check.",
-                    "<b>Vertical datum checked:</b> old records can use an older sea level reference, which would "
-                    "shift every depth. Here the manhole ground elevations and the USGS terrain differ by a median of "
-                    "0.2 ft, so the two can be mixed.",
-                    "<b>Look at 14 manholes</b> where the pipe leaving is higher than the pipe arriving, by up to 3 ft.",
-                    "<b>Output:</b> a clean network and a log of every fix.",
+                    f"<b>Result:</b> {code('src/clean_network.py')} writes 224 pipes and 224 nodes. Every node drains to the "
+                    "one outfall, every pipe runs downhill, and pipes meet exactly at their nodes. The script stops if "
+                    "any of that fails.",
+                    f"<b>Log:</b> {code('data/processed/fix_log.csv')} lists the 68 values that are not the city's own: 41 "
+                    "fixes, 24 ground elevations from lidar, and 3 assumed shapes or materials.",
+                    "<b>14 stepped manholes:</b> 7 were errors and are fixed. At the other 7 the records agree with each "
+                    "other, so they stay, and water will stand there by up to 1.1 ft.",
+                    "<b>Finding:</b> most of those errors came from old pipes split at a new manhole. The old pipe's "
+                    "elevations stayed on the halves, while the manhole's own record had the right ones.",
+                    "<b>Corrected:</b> the 18 in pipe thought to be a second way out is a stub into an abandoned line. "
+                    "The network has one outlet.",
+                    "<b>Roughness:</b> n = 0.013 for concrete, clay and plastic, 0.015 for the 40 brick pipes: the middle "
+                    "of the ranges in the SWMM manual.",
+                    "<b>Watch the last pipe before the river:</b> as recorded it carries about a third of what the pipe "
+                    "above it can. The manhole between them disagrees with both pipes by 5.8 ft, so it may be a records error.",
+                    "<b>Watch the pipes that shrink:</b> 22 are smaller than the pipe above, and 12 of those carry less. "
+                    "They are bottlenecks or wrong sizes.",
+                    "<b>Pitfall:</b> the test that the city's data hasn't changed first let differences of 0.05 ft "
+                    "through, because its tolerance grew with the elevation. It is now 0.005 ft.",
                 ],
             ),
             (
@@ -584,7 +590,7 @@ STAGES = [
                 "No unconnected nodes",
                 "Sub-catchment map done",
             ],
-            "Where it stands: not started.",
+            "Where it stands: not met yet. The network is clean and has no unconnected nodes; the model and the sub-catchments are next.",
         ),
     },
     {
@@ -757,12 +763,10 @@ STAGES = [
 ]
 
 NEXT_ACTIONS = [
-    "<b>Review the proposed fixes</b> in data/proposed_fixes.csv, above all the drop shaft near the outlet. "
-    "docs/data_gaps.md explains each rule.",
-    "<b>Ask Denver Wastewater for the as-built drawings</b> of the trunk line between manholes 16775 and 17252. They "
-    "would replace the least certain numbers in the model.",
-    "<b>Review docs/criteria.md</b> and confirm its two choices: which minor storm applies to pipes serving mixed land "
-    "uses, and which storm the energy line is checked in.",
+    "<b>Ask Denver Wastewater for the as-built drawings</b> of the trunk line from manhole 16775 to the outfall "
+    "(17908). They would settle the drop shaft and the last pipe, the least certain numbers in the model.",
+    "<b>Write the SWMM model from Python (step 5)</b> from the clean network, with loss coefficients for manholes and "
+    "bends, and run it with a steady test inflow.",
 ]
 
 
@@ -779,11 +783,11 @@ def study_area_figure() -> list:
                 ),
                 table(
                     [
-                        ["Problem in the 224 pipes", "As recorded", "With the proposed fixes"],
+                        ["Problem in the 224 pipes", "As recorded", "After step 4"],
                         ["Missing an invert or a size", "14", "0"],
                         ["Running uphill", "4", "0"],
                         ["Above the ground", "1", "0"],
-                        ["Manholes with the way out higher than the way in", "14", "14, open for step 4"],
+                        ["Manholes with the way out higher than the way in", "14", "7, kept as recorded"],
                     ],
                     [3.5 * inch, 1.2 * inch, 1.8 * inch],
                 ),
@@ -910,8 +914,8 @@ def story(demo: dict) -> list:
         P("Where the project stands", "h1"),
         callout(
             "<b>Started on December 23, 2026.</b> The study area is West Highland: 224 pipes draining to one outfall "
-            "on the South Platte River. Its data has been checked and a fix proposed for every gap. The repository, "
-            "tests and downloads are set up. Nothing has been modelled yet. Step 1 is still in progress."
+            "on the South Platte River. Its records have been checked, corrected and turned into a clean, connected network (step 4). "
+            "Stage 1 is complete apart from some reading. The SWMM model itself comes next (step 5)."
         ),
         Spacer(1, 6),
         P("What to do next", "h2"),
@@ -1216,6 +1220,7 @@ python src/shortlist.py           # rank the possible study areas
 python src/study_area.py          # cut out West Highland
 python src/download_terrain.py    # USGS terrain for the area
 python src/network_checks.py      # gaps, before and after the fixes
+python src/clean_network.py       # the clean network and its log of fixes
 pytest                            # run the tests
 python docs/build_guide.py        # runs the demo network, rebuilds this guide
 """
@@ -1248,7 +1253,7 @@ with Simulation("model/design_100yr.inp") as sim:
                         [
                             "data/processed/",
                             "The clean network, sub-catchments, CUHP hydrographs and the log of fixes",
-                            "Planned",
+                            "Started",
                         ],
                         ["model/", "The SWMM input files, written by the code", "Planned"],
                         [

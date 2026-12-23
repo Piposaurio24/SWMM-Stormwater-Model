@@ -1,13 +1,13 @@
-# Data gaps in West Highland, and how each would be filled
+# Data gaps in West Highland, and how each was filled
 
-The city's record of the 224 modelled pipes, checked on December 23, 2026 with `python src/network_checks.py`. Nothing in the recorded data has been changed. The fixes are proposals in [data/proposed_fixes.csv](../data/proposed_fixes.csv), one row per value, to be applied in step 4.
+The city's record of the 224 modelled pipes, checked on December 23, 2026 with `python src/network_checks.py`. The city's file is kept as recorded. The 41 fixes are in [data/proposed_fixes.csv](../data/proposed_fixes.csv), one row per value: 28 approved before step 4 and 13 found during it (the `status` column says which). `python src/clean_network.py` applies them and writes the clean network and [a log of every value that isn't the city's own](../data/processed/fix_log.csv).
 
 | Problem | As recorded | With the fixes |
 |---|---|---|
 | Pipes missing an invert or a size | 14 | 0 |
 | Pipes running uphill | 4 | 0 |
 | Pipes above the ground | 1 | 0 |
-| Manholes where the way out is higher than the way in | 14 | 14, still open |
+| Manholes where the way out is higher than the way in | 14 | 7, kept as recorded |
 
 ## The rules, most trusted first
 
@@ -28,11 +28,34 @@ The big trunk line (72 × 48 in) reaches manhole 16775 at 5,221.3 ft. About 490 
 
 So the proposal is a **drop shaft of about 26 ft** at manhole 16775, then an even grade to 17252. This is an inference with low confidence. A drop that tall separates the pipes above from water levels below, so an error here should mostly affect the last 1,000 ft. **Denver Wastewater's as-built drawings would settle it.**
 
-## Still open for step 4
+## The 14 manholes where the way out was higher than the way in
 
-- **14 manholes** where water arrives lower than it leaves. Most differ by less than 1 ft; the largest are 14357 (3.0 ft), 1677266 (2.1 ft), 1684103 and 2007978 (1.8 ft each). SWMM will run with them, but water stands in those pipes, so each needs a look.
-- **Three pipes lead out of the system.** One matters: 18 in, leaving manhole 13994 at the same level as the 21 in pipe that stays. It would be modelled as a second way out.
-- **Private storage tanks** are left out, along with the small pipes that drain them. Their runoff would enter where they connect.
+**Seven were errors, now fixed.** Most sit where the city split an old pipe in two at a new manhole. The old pipe's elevations stayed on one half or both, while the manhole's own record lists the right ones. The worst, 14357 (3.0 ft), was two arriving ends recorded below every pipe downstream.
+
+**Seven are kept as recorded**, because the pipes and the manhole record agree. Water will stand in the lower pipe:
+
+| Manhole | Way out above the lowest way in |
+|---|---|
+| 13994 | 1.06 ft |
+| 14526 | 0.93 ft |
+| 14669 | 0.80 ft |
+| 13910 | 0.72 ft |
+| 16596 | 0.47 ft |
+| 12906 | 0.44 ft |
+| 1677256 | 0.17 ft |
+
+## Other choices in the clean network
+
+- **One way out, not two.** An 18 in pipe leaving manhole 13994 looked like a second outlet. It is an 11.5 ft stub: the pipe it feeds has the status code we read as abandoned. It is left out.
+- **Ground:** 24 inlets, fittings and the outfall had no ground elevation; they take the 2020 lidar's.
+- **Roughness (Manning's n):** 0.013 for concrete, clay and plastic, 0.015 for the 40 brick pipes. Each is the middle of the range in table A.7 of the [SWMM 5.2 user's manual](https://www.epa.gov/system/files/documents/2022-04/swmm-users-manual-version-5.2.pdf). Two pipes of unknown material get 0.013, and one of unknown shape is taken as round.
+- **Private storage tanks** are left out, along with the small pipes that drain them. Their runoff enters where they connect.
+
+## Still uncertain
+
+- **The last pipe before the river.** The records give it (24202STGM, 0.5% slope) about a third of the capacity of the pipe above it (24247STGM, 2.7%). But manhole 17695, between them, lists 5,187.31 ft where both pipes say 5,181.51. The pipe values are kept because their recorded slopes agree. If the manhole is right, the last pipe is much steeper and carries far more. **The drawings should be requested as far as the outfall**, not only to manhole 17252.
+- **Pipes that shrink.** 22 pipes are smaller than the one above them, and 12 of those also carry less when full. They may be real bottlenecks or wrong sizes, so check them before trusting any flooding just upstream. The sharpest: 21174STGM (21 to 15 in), 23587STGM (36 to 24 in) and 21214STGM (30 to 20 in).
+- **Manhole 748306:** the city's ground is 4.7 ft below the lidar. Kept as recorded.
 - **Pavement.** The city's impervious surface layer refused every search by location on December 23, 2026. It is needed in step 6. The sub-basins carry a percentage each, and NLCD is the fallback.
 
 ## Checked and fine

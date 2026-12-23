@@ -9,9 +9,10 @@ import pytest
 from pyswmm import Simulation
 from shapely.geometry import LineString
 
-from network_checks import FIXES, apply_fixes, load_ground, load_pipes, problems
+from clean_network import clean, faults
+from network_checks import FIXES, SAME, apply_fixes, load_ground, load_pipes, problems
 from shortlist import upstream
-from study_area import OUTFALL, modelled
+from study_area import AREA, OUTFALL, modelled
 
 
 def network(rows):
@@ -69,7 +70,7 @@ def test_every_fix_has_a_reason_and_changes_something(area):
     assert fixes[["rule", "confidence", "reason"]].notna().all(axis=None)
     assert set(fixes.confidence) <= {"high", "medium", "low"}
     assert not fixes.duplicated(["record", "field"]).any()
-    assert not np.isclose(fixes.recorded, fixes.proposed).any()
+    assert not np.isclose(fixes.recorded, fixes.proposed, rtol=0, atol=SAME).any()
 
 
 def test_fixes_leave_no_gap_no_uphill_pipe_and_none_above_ground(area):
@@ -88,7 +89,7 @@ def test_fixes_do_not_put_a_pipe_below_the_next_one(area):
 def test_a_fix_is_refused_when_the_city_data_has_changed(area):
     pipes, ground, fixes = area
     changed = pipes.copy()
-    changed.at["24248STGM", "upelev"] = 5192.0
+    changed.at["24248STGM", "upelev"] += 0.02  # even a small change
     with pytest.raises(ValueError, match="24248STGM.upelev"):
         apply_fixes(changed, ground, fixes)
 
@@ -104,3 +105,43 @@ def test_swmm_runs(tmp_path):
         for _ in sim:
             pass
         assert abs(sim.flow_routing_error) < 1
+
+
+@pytest.fixture(scope="module")
+def cleaned(area):
+    pipes, ground, fixes = area
+    points = gpd.read_file(AREA, layer="nodes").set_index("node").geometry
+    lidar = pd.Series(5300.0, index=points.index)  # the terrain file is a download, so not available here
+    return clean(pipes, points, ground, lidar, fixes)
+
+
+def test_clean_network_is_sound(cleaned):
+    pipes, nodes, _ = cleaned
+    known = nodes[nodes.ground_source == "city"].index
+    inner = pipes[pipes.from_node.isin(known) & pipes.to_node.isin(known)]
+    assert (pipes.slope > 0).all()
+    assert [f for f in faults(pipes, nodes) if not f.startswith("above the ground")] == []
+    assert (nodes.ground[inner.from_node].to_numpy() > (inner.up_invert + inner.height_ft).to_numpy()).all()
+
+
+def test_pipes_meet_exactly_at_their_nodes(cleaned):
+    pipes, nodes, _ = cleaned
+    for p in pipes.itertuples():
+        assert p.geometry.coords[0] == nodes.geometry[p.from_node].coords[0]
+        assert p.geometry.coords[-1] == nodes.geometry[p.to_node].coords[0]
+
+
+def test_every_changed_value_is_in_the_log(area, cleaned):
+    recorded, (pipes, _, log) = area[0], cleaned
+    logged = set(zip(log.record, log.field, strict=True))
+    for ours, theirs in {"up_invert": "upelev", "down_invert": "downelev"}.items():
+        different = ~np.isclose(pipes[ours], recorded[theirs], rtol=0, atol=SAME, equal_nan=True)
+        assert {(i, theirs) for i in pipes.index[different]} <= logged
+
+
+def test_faults_are_found(cleaned):
+    pipes, nodes, _ = cleaned
+    cut = pipes.drop(index="24202STGM")  # the last pipe before the river
+    assert any("cannot reach the outfall" in f for f in faults(cut, nodes))
+    uphill = pipes.assign(slope=-0.01)
+    assert any("uphill" in f for f in faults(uphill, nodes))

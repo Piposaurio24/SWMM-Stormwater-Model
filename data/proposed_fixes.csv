@@ -1,29 +1,42 @@
-record,field,recorded,proposed,rule,confidence,reason
-26313STGM,upelev,,5201.50,manhole record,high,Manhole 748307 lists this outlet invert
-26313STGM,downelev,,5194.79,recorded slope,medium,Falls 3.66% over 183 ft from 5201.50
-16775STMH,ground_elevation,5220.14,5236.44,lidar,high,USGS 2020 lidar; the city value would put the arriving pipe above the ground
-24256STGM,upelev,,5194.79,match pipe above,low,Bottom of a likely drop shaft at manhole 16775: the ground falls 23 ft just past it so the pipe can't slope down evenly
-24256STGM,downelev,,5193.18,straight line,low,Even grade from 5194.79 to the recorded 5190.61 at manhole 17252
-24248STGM,upelev,5190.61,5193.18,straight line,low,Recorded flat with no slope; looks copied from the downstream end
-405954STGM,downelev,,5277.61,match next pipe,medium,The recorded slope would end 2.5 ft below the next pipe's start
-22092STGM,upelev,,5373.52,minimum slope,low,No slope recorded; 0.21% gives 3 ft/s flowing full
-22035STGM,downelev,,5314.79,straight line,medium,Even grade between the known ends of two pipes (5315.10 and 5314.49)
-22019STGM,upelev,,5314.79,straight line,medium,Same joint as 22035STGM
-22448STGM,upelev,,5366.03,wrong end,medium,Recorded at the downstream end; matches both pipes arriving upstream
-22448STGM,downelev,5366.03,5361.15,straight line,medium,Even grade from 5366.03 to 5357.37 over two pipes
-22449STGM,upelev,5357.37,5361.15,straight line,medium,Same joint as 22448STGM
-22449STGM,downelev,,5357.37,wrong end,medium,Recorded at the upstream end; matches the next pipe's start
-405950STGM,downelev,,5290.35,straight line,medium,Even grade from 5292.21 to 5288.43 over two pipes; close to the recorded 3%
-405949STGM,upelev,,5290.35,straight line,medium,Same joint as 405950STGM
-405949STGM,downelev,,5288.43,match next pipe,medium,Next pipe starts at 5288.43
-482804STGM,upelev,,5324.19,recorded slope,medium,2.63% over 220 ft above 5318.41; 5.8 ft below ground
-482804STGM,downelev,5316.91,5318.41,manhole record,medium,Manhole 482832 lists 5318.41; the recorded value belongs to the next manhole
-482805STGM,upelev,,5318.41,manhole record,medium,Same manhole as 482804STGM
-21204STGM,upelev,,5313.76,recorded slope,medium,2.74% over 241 ft above 5307.16
-39415STGM,width,,18,match pipe above,medium,The 18 in pipe above it continues here
-39415STGM,height,,18,match pipe above,medium,The 18 in pipe above it continues here
-1655965STMN,downelev,5295.77,5299.94,straight line,medium,Would drop 14% and then climb; even grade from 5300.11 to 5298.90
-21234STGM,upelev,5295.77,5299.94,slope sign,medium,Recorded value is the downstream end minus the fall; it should be plus
-1677313STMN,downelev,5291.99,5290.81,slope sign,high,Recorded value is the upstream end plus the fall; it should be minus
-1677144STMN,downelev,5295.44,5295.19,slope sign,medium,Recorded 0.11 ft uphill; 0.35% over 40 ft falls 0.14 ft
-1677309STMN,upelev,5290.64,5292.53,recorded slope,low,Recorded 0.80 ft uphill; 8% over 13.6 ft falls 1.09 ft
+record,field,recorded,proposed,rule,confidence,reason,status
+26313STGM,upelev,,5201.50,manhole record,high,Manhole 748307 lists this outlet invert,approved
+26313STGM,downelev,,5194.79,recorded slope,medium,Falls 3.66% over 183 ft from 5201.50,approved
+16775STMH,ground_elevation,5220.14,5236.44,lidar,high,USGS 2020 lidar; the city value would put the arriving pipe above the ground,approved
+24256STGM,upelev,,5194.79,match pipe above,low,Bottom of a likely drop shaft at manhole 16775: the ground falls 23 ft just past it so the pipe can't slope down evenly,approved
+24256STGM,downelev,,5193.18,straight line,low,Even grade from 5194.79 to the recorded 5190.61 at manhole 17252,approved
+24248STGM,upelev,5190.61,5193.18,straight line,low,Recorded flat with no slope; looks copied from the downstream end,approved
+405954STGM,downelev,,5277.61,match next pipe,medium,The recorded slope would end 2.5 ft below the next pipe's start,approved
+22092STGM,upelev,,5373.52,minimum slope,low,No slope recorded; 0.21% gives 3 ft/s flowing full,approved
+22035STGM,downelev,,5314.79,straight line,medium,Even grade between the known ends of two pipes (5315.10 and 5314.49),approved
+22019STGM,upelev,,5314.79,straight line,medium,Same joint as 22035STGM,approved
+22448STGM,upelev,,5366.03,wrong end,medium,Recorded at the downstream end; matches both pipes arriving upstream,approved
+22448STGM,downelev,5366.03,5361.15,straight line,medium,Even grade from 5366.03 to 5357.37 over two pipes,approved
+22449STGM,upelev,5357.37,5361.15,straight line,medium,Same joint as 22448STGM,approved
+22449STGM,downelev,,5357.37,wrong end,medium,Recorded at the upstream end; matches the next pipe's start,approved
+405950STGM,downelev,,5290.35,straight line,medium,Even grade from 5292.21 to 5288.43 over two pipes; close to the recorded 3%,approved
+405949STGM,upelev,,5290.35,straight line,medium,Same joint as 405950STGM,approved
+405949STGM,downelev,,5288.43,match next pipe,medium,Next pipe starts at 5288.43,approved
+482804STGM,upelev,,5324.19,recorded slope,medium,2.63% over 220 ft above 5318.41; 5.8 ft below ground,approved
+482804STGM,downelev,5316.91,5318.41,manhole record,medium,Manhole 482832 lists 5318.41; the recorded value belongs to the next manhole,approved
+482805STGM,upelev,,5318.41,manhole record,medium,Same manhole as 482804STGM,approved
+21204STGM,upelev,,5313.76,recorded slope,medium,2.74% over 241 ft above 5307.16,approved
+39415STGM,width,,18,match pipe above,medium,The 18 in pipe above it continues here,approved
+39415STGM,height,,18,match pipe above,medium,The 18 in pipe above it continues here,approved
+1655965STMN,downelev,5295.77,5299.94,straight line,medium,Would drop 14% and then climb; even grade from 5300.11 to 5298.90,approved
+21234STGM,upelev,5295.77,5299.94,slope sign,medium,Recorded value is the downstream end minus the fall; it should be plus,approved
+1677313STMN,downelev,5291.99,5290.81,slope sign,high,Recorded value is the upstream end plus the fall; it should be minus,approved
+1677144STMN,downelev,5295.44,5295.19,slope sign,medium,Recorded 0.11 ft uphill; 0.35% over 40 ft falls 0.14 ft,approved
+1677309STMN,upelev,5290.64,5292.53,recorded slope,low,Recorded 0.80 ft uphill; 8% over 13.6 ft falls 1.09 ft,approved
+1684102STMN,downelev,5273.91,5275.83,manhole record,high,Manhole 1684103 lists 5275.83 and no other pipe uses it; the recorded end is 1.8 ft below the way out,step 4
+405953STGM,downelev,5274.26,5277.26,manhole record,medium,Manhole 14357 lists only 5277.26; the recorded end is lower than every pipe downstream until 14418,step 4
+21135STGM,downelev,5301.46,5302.33,manhole record,high,Manhole 1677128 lists 5302.33 for both main pipes; 5301.46 dates from before the pipe was split there,step 4
+20880STGM,upelev,5301.46,5301.24,manhole record,high,Manhole 1677124 lists 5301.24; 5301.46 dates from before the pipe above was split,step 4
+20878STGM,upelev,5290.76,5289.84,manhole record,high,"Manhole 1677311 lists 5289.84; 5290.76 belongs to the next manhole up (16626), where the pipe began before it was split",step 4
+20878STGM,downelev,5288.64,5288.14,manhole record,high,"Manhole 1677266 lists 5288.14; the recorded value is the end of the old, unsplit pipe",step 4
+1677450STMN,upelev,5290.76,5288.11,manhole record,high,"Manhole 1677266 lists 5288.11; the recorded value is the start of the old, unsplit pipe",step 4
+1677450STMN,downelev,5288.64,5287.89,match next pipe,medium,The recorded end would be 0.5 ft uphill; the next pipe starts at 5287.89,step 4
+21240STGM,downelev,5300.45,5300.97,straight line,medium,"This pipe and 2007981STGM both carry the elevations of the old, unsplit pipe; even grade from 5302.26 to 5300.45 over the two",step 4
+2007981STGM,upelev,5302.26,5300.97,straight line,medium,Same joint as 21240STGM,step 4
+820776STMN,downelev,5311.87,5311.10,manhole record,medium,Manhole 820828 lists 5311.10 for both main pipes; 5311.87 looks interpolated when the pipe was split,step 4
+21191STGM,upelev,5311.87,5311.10,manhole record,medium,Same manhole as 820776STMN,step 4
+1677261STMN,downelev,5290.55,5290.53,slope sign,medium,Recorded value is the upstream end plus the fall; it should be minus,step 4

@@ -1,6 +1,6 @@
 # Criteria: what the West Highland model is checked against
 
-**Draft, December 23, 2026.** Limits come from Denver's [Storm Drainage Design and Technical Criteria](https://www.denvergov.org/files/assets/public/v/3/doti/documents/standards/pwes-005.1-storm_drainage_design_and_technical_criteria.pdf) (April 2024); the page is given for each. Rows marked **project choice** are ours, not Denver's.
+**December 23, 2026.** Limits come from Denver's [Storm Drainage Design and Technical Criteria](https://www.denvergov.org/files/assets/public/v/3/doti/documents/standards/pwes-005.1-storm_drainage_design_and_technical_criteria.pdf) (April 2024); the page is given for each. Rows marked **project choice** are ours, not Denver's.
 
 These are rules for *new* drains. An old pipe that misses one is not in violation; the result only shows where the network falls short of today's standard.
 
@@ -63,10 +63,10 @@ For a standard street (6 in curb, 2% cross slope), Table 7-5 limits the major st
 
 Denver requires friction, expansion, contraction, bend and junction losses (p. 9-2). SWMM works out friction, but the others are zero unless we enter a coefficient for each pipe. Leaving them out would make water levels look better than they are.
 
-## Choices to confirm
+## Choices made
 
-1. **Which minor storm applies to a pipe that serves mixed land uses?** Denver's table goes by land use and doesn't say. Proposal: show the 2-year and 5-year results for every pipe, and judge a pipe by the 5-year when more than half of the area it drains is commercial or industrial, or when it serves a sump.
-2. **Which storm is the "design storm" for the energy line?** Proposal: the same minor storm as checks 1 and 2.
+1. **Which minor storm applies to a pipe that serves mixed land uses?** Denver's table goes by land use and doesn't say. We show the 2-year and 5-year results for every pipe, and judge it by the 5-year when more than half of the area it drains is commercial or industrial, or when it serves a sump.
+2. **Which storm is the "design storm" for the energy line?** The same minor storm as checks 1 and 2.
 
 ## Not settled by Denver's manual
 
@@ -74,7 +74,7 @@ Denver refers to the Mile High Flood District's manual for these. They still hav
 
 | Needed | For |
 |---|---|
-| Loss coefficients for manholes and bends | Step 4 and the hydraulic runs |
-| Manning's n for each pipe material | Step 4 |
+| Loss coefficients for manholes and bends | Step 5, writing the SWMM model |
+| Manning's n: the clean network uses the SWMM manual's mid-range values ([data_gaps.md](data_gaps.md)) until this is checked | Step 5 |
 | Infiltration and depression storage values | Step 6, CUHP |
 | Water quality capture volume | Step 12, green infrastructure |
