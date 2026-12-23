@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+# large downloads: the scripts fetch them again
+data/raw/
+# SWMM run files
+*.out
+*.rpt
+.vscode/

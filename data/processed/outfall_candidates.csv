@@ -1,0 +1,17 @@
+outfall,acres,neighborhoods,impervious_pct,pipes,trunk_pipes,trunk_miles,max_size_in,trunk_complete_pct,all_complete_pct,no_size,adverse_trunk,not_city_trunk_pct,diversions,channel_inflows,flooding_spots,x,y
+815804STOF,611,Central Park 97%,48,158,90,1.6,72.0,99,98,1,0,16,0,0,0,3180168,1701624
+19401STOF,350,"Sloan Lake 76%, Jefferson Park 15%",52,329,128,5.1,90.0,97,86,2,2,2,1,1,0,3136142,1697551
+747917STOF,371,"Five Points 77%, Whittier 14%, Cole 9%",67,668,330,7.6,96.0,96,84,18,3,11,6,1,3,3146158,1706864
+623266STOF,629,"Washington Park 46%, Washington Park West 33%",46,544,291,9.9,158.0,95,84,20,0,35,0,1,0,3142940,1679158
+811107STOF,496,Central Park 100%,80,173,108,5.9,84.0,95,90,4,0,1,1,0,0,3178391,1704654
+17908STOF,572,"West Highland 45%, Highland 26%, Jefferson Park 24%",53,659,215,7.4,60.0,94,81,29,4,4,3,1,1,3136683,1698776
+1496807STOF,380,"Northeast Park Hill 77%, North Park Hill 23%",50,116,83,2.1,120.0,94,84,0,1,3,0,0,1,3159656,1706495
+720193STOF,412,"Platt Park 63%, Overland 19%, Rosedale 13%",52,387,257,5.9,108.0,93,86,3,2,4,4,1,2,3142126,1676447
+131STOF,320,Montbello 99%,70,166,73,3.1,78.0,91,75,44,1,4,0,4,0,3179442,1716449
+38975STOF,507,"Cory - Merrill 58%, Virginia Village 36%",53,266,175,4.7,96.0,90,82,5,1,1,1,1,1,3152027,1675305
+11968STOF,443,"Sunnyside 84%, Globeville 16%",58,329,211,6.5,78.0,88,81,8,0,1,0,0,0,3142085,1703587
+37913STOF,435,"Ruby Hill 40%, Athmar Park 33%, Westwood 14%, Mar Lee 13%",52,288,133,3.9,72.0,86,74,4,0,6,0,1,1,3139735,1677572
+35154STOF,455,Washington Virginia Vale 98%,60,156,77,3.1,72.0,76,63,48,0,14,0,1,3,3160160,1681710
+33125STOF,415,Windsor 69%,75,87,54,2.3,78.0,74,74,12,0,0,0,1,0,3175608,1683834
+38382STOF,377,"Washington Virginia Vale 30%, Windsor 18%, Indian Creek 11%",76,105,90,3.6,72.0,72,67,6,0,40,0,1,0,3166113,1676522
+48931STOF,514,"Washington Park 60%, Speer 21%, Belcaro 16%",50,453,152,5.0,72.0,42,34,5,4,0,0,0,4,3146524,1687793

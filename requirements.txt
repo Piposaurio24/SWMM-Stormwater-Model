@@ -1,0 +1,16 @@
+# Checked together on Python 3.15 (Windows) on December 23, 2026: SWMM engine 5.2.4.
+# Don't add --only-binary: pip then falls back to pyswmm 1.0.1, which fails on import.
+pyswmm==2.2.0
+swmm-toolkit==0.17.0
+swmmio==0.8.2
+geopandas==1.2.1
+rasterio==1.5.2
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==3.1.2
+pytest==9.2.0
+PyYAML==6.0.5
+reportlab==5.2.0
+requests==2.34.2
+ruff==0.17.8
+scipy==1.18.1
