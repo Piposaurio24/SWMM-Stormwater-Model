@@ -120,7 +120,9 @@ def run_demo(peak: float) -> dict:
                 for n in nodes:
                     head[n.nodeid] = max(head.get(n.nodeid, -1e9), n.head)
             flooded = {n.nodeid: n.statistics["flooding_volume"] for n in nodes}
-            error = sim.flow_routing_error
+        report = path.with_suffix(".rpt").read_text(encoding="utf-8", errors="replace")
+        # pyswmm's own figure isn't final until the run has closed
+        error = float(report.split("Flow Routing Continuity")[1].split("Continuity Error (%) .....")[1].split()[0])
     return {"head": head, "flooded": flooded, "error": error}
 
 
@@ -449,10 +451,10 @@ STAGES = [
                     "<b>Finding:</b> Denver calls for a special design wherever a drain drops more than 8 ft. The drop "
                     "inferred at manhole 16775 is about 26 ft, so if it is real there should be drawings of it.",
                     "<b>Pitfall:</b> SWMM works out friction but not the losses at manholes and bends, which Denver "
-                    "requires. They have to be entered pipe by pipe.",
+                    "requires. Bends were added in step 5.",
                     "<b>Decided:</b> every pipe is shown for the 2- and 5-year storms, and judged by the 5-year if more than "
                     "half its area is commercial or industrial, or if it serves a sump. The energy line uses the same storm.",
-                    "<b>Still to do:</b> read the MHFD, CUHP and SWMM manuals.",
+                    "<b>Still to do:</b> read the runoff part of the MHFD manual and the CUHP manual, before step 7.",
                 ],
             ),
             (
@@ -557,14 +559,25 @@ STAGES = [
             (
                 5,
                 "Write the SWMM model from Python",
-                "planned",
+                "done",
                 "Generate SWMM's input file from the clean network, so the model is never edited by hand.",
                 [
-                    "Junctions with rim and invert, conduits with length, shape, size and n, and outfalls with "
-                    "their tailwater. Written with swmmio.",
-                    "<b>Not every pipe is round:</b> the city's layer includes rectangular, oval and arch shapes, "
-                    "each needing its own SWMM cross-section.",
-                    "<b>Script checks:</b> adverse slopes, disconnected nodes, and pipes that get smaller downstream.",
+                    f"<b>Result:</b> {code('src/build_model.py')} writes {code('model/west_highland.inp')}: 223 junctions, "
+                    "224 conduits and one outfall. swmmio reads it back in full.",
+                    "<b>Steady test passed:</b> 0.17 cfs goes into every junction, 37.9 cfs in all. The flow in each pipe "
+                    "can then be added up by hand, and SWMM matches on all 215 pipes that can be checked. The other 9 "
+                    "sit where the flow splits in two. The balance error is 0.08% and nothing floods.",
+                    "<b>Pushed harder:</b> at three and six times that flow the model stays stable, with balance errors "
+                    "under 0.1%. These flows are made up to test the model; they say nothing about real storms.",
+                    "<b>Manhole losses included:</b> each pipe has a loss for the angle it turns through, from the MHFD "
+                    "manual. At six times the test flow they raise the water by up to 4.5 ft at one manhole.",
+                    "<b>Not included:</b> the extra loss where side pipes join. SWMM has no direct way to enter it.",
+                    "<b>Shapes:</b> 212 round, 7 elliptical and 5 rectangular. SWMM uses standard proportions for an "
+                    "ellipse, which gives the last pipe before the river 9% less capacity than its recorded size.",
+                    "<b>Outfall:</b> open, with no river level yet. The South Platte in flood could hold water back, so "
+                    "the 100-year run needs a river level.",
+                    "<b>Pitfall:</b> pyswmm's flow_routing_error read 0.000% while the run was open, whatever the real "
+                    "error. The code now takes it from SWMM's own report.",
                 ],
             ),
             (
@@ -590,7 +603,7 @@ STAGES = [
                 "No unconnected nodes",
                 "Sub-catchment map done",
             ],
-            "Where it stands: not met yet. The network is clean and has no unconnected nodes; the model and the sub-catchments are next.",
+            "Where it stands: the first three are met. The sub-catchments are next.",
         ),
     },
     {
@@ -765,8 +778,8 @@ STAGES = [
 NEXT_ACTIONS = [
     "<b>Ask Denver Wastewater for the as-built drawings</b> of the trunk line from manhole 16775 to the outfall "
     "(17908). They would settle the drop shaft and the last pipe, the least certain numbers in the model.",
-    "<b>Write the SWMM model from Python (step 5)</b> from the clean network, with loss coefficients for manholes and "
-    "bends, and run it with a steady test inflow.",
+    "<b>Draw the sub-catchments (step 6)</b>: the ground that drains to each inlet or group of inlets. It is the last "
+    "part of Checkpoint 2.",
 ]
 
 
@@ -915,7 +928,7 @@ def story(demo: dict) -> list:
         callout(
             "<b>Started on December 23, 2026.</b> The study area is West Highland: 224 pipes draining to one outfall "
             "on the South Platte River. Its records have been checked, corrected and turned into a clean, connected network (step 4). "
-            "Stage 1 is complete apart from some reading. The SWMM model itself comes next (step 5)."
+            "Stage 1 is complete apart from some reading. The SWMM model of the pipes runs and passes its steady-flow test (step 5). No storm has been run yet."
         ),
         Spacer(1, 6),
         P("What to do next", "h2"),
@@ -1221,22 +1234,23 @@ python src/study_area.py          # cut out West Highland
 python src/download_terrain.py    # USGS terrain for the area
 python src/network_checks.py      # gaps, before and after the fixes
 python src/clean_network.py       # the clean network and its log of fixes
+python src/build_model.py         # the SWMM model and its steady test
 pytest                            # run the tests
 python docs/build_guide.py        # runs the demo network, rebuilds this guide
 """
                 ),
-                P("Running a SWMM model from Python, once there is one:"),
+                P("Running a SWMM model from Python:"),
                 listing(
                     """
 from pyswmm import Nodes, Simulation
 
-with Simulation("model/design_100yr.inp") as sim:
+with Simulation("model/steady_test.inp") as sim:
     nodes = list(Nodes(sim))
     for _ in sim:                 # one routing step at a time
         pass
     for n in nodes:
         print(n.nodeid, n.statistics["flooding_volume"])   # cubic ft
-    print(sim.flow_routing_error)   # percent; should be under 1
+# the flow balance error is in the .rpt file next to it
 """
                 ),
             ]
@@ -1255,7 +1269,7 @@ with Simulation("model/design_100yr.inp") as sim:
                             "The clean network, sub-catchments, CUHP hydrographs and the log of fixes",
                             "Started",
                         ],
-                        ["model/", "The SWMM input files, written by the code", "Planned"],
+                        ["model/", "The SWMM input files, written by the code", "Started"],
                         [
                             "src/",
                             "The pipeline's code; so far the downloads, the shortlist, the study area and its checks",

@@ -63,6 +63,10 @@ For a standard street (6 in curb, 2% cross slope), Table 7-5 limits the major st
 
 Denver requires friction, expansion, contraction, bend and junction losses (p. 9-2). SWMM works out friction, but the others are zero unless we enter a coefficient for each pipe. Leaving them out would make water levels look better than they are.
 
+**Bends are in the model.** Each pipe gets a loss at the manhole it runs into, by the angle the water turns through: 0.05 straight, 0.13 at 22.5°, 0.38 at 45°, 0.63 at 60° and 1.32 at 90° or more. These are the values for a manhole with no shaped floor, the cautious choice, from table 7-11 of the [Mile High Flood District's manual](https://www.pueblo.us/DocumentCenter/View/34043) (January 2016 edition; a newer one may exist).
+
+**Side pipes, expansions and contractions are not.** The district's formula for a side pipe joining compares two velocities, which SWMM's single coefficient can't do. Water levels at busy junctions may therefore be a little low.
+
 ## Choices made
 
 1. **Which minor storm applies to a pipe that serves mixed land uses?** Denver's table goes by land use and doesn't say. We show the 2-year and 5-year results for every pipe, and judge it by the 5-year when more than half of the area it drains is commercial or industrial, or when it serves a sump.
@@ -70,11 +74,9 @@ Denver requires friction, expansion, contraction, bend and junction losses (p. 9
 
 ## Not settled by Denver's manual
 
-Denver refers to the Mile High Flood District's manual for these. They still have to be read there, before the step that uses them:
+Denver refers to the Mile High Flood District's manual for these. They still have to be read there, before the step that uses them. (Pipe roughness is settled: the district's chapter on storm drains gives no value for each material, so the model keeps the SWMM manual's, listed in [data_gaps.md](data_gaps.md).)
 
 | Needed | For |
 |---|---|
-| Loss coefficients for manholes and bends | Step 5, writing the SWMM model |
-| Manning's n: the clean network uses the SWMM manual's mid-range values ([data_gaps.md](data_gaps.md)) until this is checked | Step 5 |
 | Infiltration and depression storage values | Step 6, CUHP |
 | Water quality capture volume | Step 12, green infrastructure |

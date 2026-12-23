@@ -6,7 +6,7 @@
 
 ![The study area: 224 modelled pipes draining to one outfall on the South Platte River](docs/figures/study_area.png)
 
-> **Status: in progress.** The study area is chosen and its pipe network cleaned. The SWMM model is not built yet, so there are no results. This is an academic study, not for design.
+> **Status: in progress.** The study area is chosen and its pipe network cleaned. The SWMM model of the pipes runs and passes a steady-flow test, but no storm has been run yet, so there are no results. This is an academic study, not for design.
 
 ## The study area
 
@@ -31,6 +31,7 @@ python src/study_area.py          # cut out West Highland
 python src/download_terrain.py    # USGS 1 m terrain for the area
 python src/network_checks.py      # what is missing or wrong, before and after the fixes
 python src/clean_network.py       # apply the fixes, check the network, write it and a log
+python src/build_model.py         # write the SWMM model and test it with a steady flow
 python src/study_map.py           # the map above
 pytest
 ```
@@ -45,6 +46,7 @@ Denver updates its layers, so a later download can differ from the one used here
 | `data/raw/` | Downloads, not in Git; the scripts fetch them again |
 | `data/processed/` | The study area's network as the city records it, the clean network, the log of fixes, and the ranking of outfalls |
 | `data/proposed_fixes.csv` | Every change to the city's pipes and manholes, with its reason |
+| `model/` | The SWMM input files, written by `src/build_model.py`; not edited by hand |
 | `docs/` | The [project guide (PDF)](docs/SWMM_Stormwater_Model_project_guide.pdf), which explains the terms, the plan and progress; the [criteria](docs/criteria.md) the model is checked against; and the [data gaps](docs/data_gaps.md) |
 | `tests/` | pytest; run on every push with ruff |
 

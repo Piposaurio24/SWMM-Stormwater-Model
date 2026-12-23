@@ -9,6 +9,16 @@ import pytest
 from pyswmm import Simulation
 from shapely.geometry import LineString
 
+from build_model import (
+    bend_losses,
+    capacities_in_swmm,
+    full_flow,
+    junctions_above,
+    load,
+    routing_error,
+    run,
+    write_inp,
+)
 from clean_network import clean, faults
 from network_checks import FIXES, SAME, apply_fixes, load_ground, load_pipes, problems
 from shortlist import upstream
@@ -104,7 +114,7 @@ def test_swmm_runs(tmp_path):
     with Simulation(str(path)) as sim:
         for _ in sim:
             pass
-        assert abs(sim.flow_routing_error) < 1
+    assert abs(routing_error(path.with_suffix(".rpt").read_text(encoding="utf-8", errors="replace"))) < 1
 
 
 @pytest.fixture(scope="module")
@@ -145,3 +155,37 @@ def test_faults_are_found(cleaned):
     assert any("cannot reach the outfall" in f for f in faults(cut, nodes))
     uphill = pipes.assign(slope=-0.01)
     assert any("uphill" in f for f in faults(uphill, nodes))
+
+
+def test_bend_losses_follow_the_table():
+    """A pipe going east into one going east, north-east and north; angles of 0, 45 and 90 degrees."""
+    for (x, y), loss in {(200, 0): 0.05, (171, 71): 0.38, (100, 100): 1.32}.items():
+        rows = dict(
+            from_node=["A", "B"], to_node=["B", "OUT"], width_ft=2.0, height_ft=2.0, slope=0.01, roughness=0.013
+        )
+        p = gpd.GeoDataFrame(
+            rows | {"shape": "CIRCULAR"}, geometry=[LineString([(0, 0), (100, 0)]), LineString([(100, 0), (x, y)])]
+        )
+        assert bend_losses(p).tolist() == pytest.approx([loss, 0], abs=0.01)
+
+
+def test_saved_clean_network_is_up_to_date(cleaned):
+    saved, fresh = load()[0], cleaned[0]
+    assert saved.index.tolist() == fresh.index.tolist()
+    columns = ["up_invert", "down_invert", "length_ft", "height_ft", "width_ft", "roughness"]
+    assert np.allclose(saved[columns], fresh[columns], rtol=0, atol=SAME)
+
+
+def test_steady_flow_adds_up_down_the_network(tmp_path):
+    pipes, nodes = load()
+    inflow, inp = 0.1, tmp_path / "steady.inp"
+    write_inp(inp, pipes, nodes, inflow)
+    got, expected = run(inp), junctions_above(pipes) * inflow
+    known = expected.dropna().index
+    assert len(known) > 200
+    assert got["flow"][known].to_numpy() == pytest.approx(expected[known].to_numpy(), rel=0.001)
+    assert got["flow"]["24202STGM"] == pytest.approx(inflow * (len(nodes) - 1), rel=0.001)
+    assert abs(got["error"]) < 1
+    assert got["flooded"].sum() == 0
+    ratio = capacities_in_swmm(got["report"]).reindex(pipes.index) / full_flow(pipes)
+    assert ratio.between(0.9, 1.1).all()
