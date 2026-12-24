@@ -28,6 +28,7 @@ from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
+    Flowable,
     Image,
     KeepTogether,
     ListFlowable,
@@ -39,6 +40,7 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+from reportlab.platypus.tableofcontents import TableOfContents
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "SWMM_Stormwater_Model_project_guide.pdf"
@@ -274,8 +276,53 @@ S = {
 }
 
 
+INDEX_LEVEL = {"h1": 0, "h2": 1, "stage": 1, "step": 2}
+
+
+class Heading(Paragraph):
+    """A heading that adds itself to the contents page and to the PDF viewer's bookmarks when it is drawn."""
+
+    def __init__(self, text: str, style: str):
+        super().__init__(text, S["h2" if style == "step" else style])
+        self.level = INDEX_LEVEL[style]
+        self.entry = text
+
+    def draw(self) -> None:
+        key = "".join(c if c.isalnum() else "-" for c in self.entry)
+        self.canv.bookmarkHorizontal(key, 0, self.height + 12)
+        self.canv.addOutlineEntry(self.entry, key, self.level, closed=self.level > 0)
+        self.canv._doctemplate.notify("TOCEntry", (self.level, self.entry, self.canv.getPageNumber(), key))
+        super().draw()
+
+
 def P(text: str, style: str = "body") -> Paragraph:
-    return Paragraph(text, S[style])
+    return Heading(text, style) if style in INDEX_LEVEL else Paragraph(text, S[style])
+
+
+def contents() -> list:
+    """The clickable index. Its page numbers come from the headings, so the guide is built more than once."""
+    toc = TableOfContents()
+    toc.dotsMinLevel = 0
+    toc.tableStyle = TableStyle(
+        [(f"{side}PADDING", (0, 0), (-1, -1), 0) for side in ("LEFT", "RIGHT", "TOP", "BOTTOM")]
+    )
+    toc.levelStyles = [
+        ParagraphStyle("toc0", fontName=BOLD, fontSize=10.5, leading=14, textColor=INK, spaceBefore=6),
+        ParagraphStyle("toc1", fontName=REG, fontSize=9.5, leading=14.5, textColor=INK, leftIndent=14),
+        ParagraphStyle("toc2", fontName=REG, fontSize=9.5, leading=14.5, textColor=INK_2, leftIndent=28),
+    ]
+    return [Anchor(), Paragraph("Contents", S["h1"]), P("Click a line to go to it.", "small"), toc, PageBreak()]
+
+
+class Anchor(Flowable):
+    """Marks the contents page, for the link at the foot of every page."""
+
+    def wrap(self, *_) -> tuple[float, float]:
+        return 0, 0
+
+    def draw(self) -> None:
+        self.canv.bookmarkHorizontal("contents", 0, 40)
+        self.canv.addOutlineEntry("Contents", "contents", 0)
 
 
 def code(text: str) -> str:
@@ -338,7 +385,7 @@ def step(number: int, title: str, status: str, what: str, details: list[str]) ->
         [
             [
                 P(f"<font color='#ffffff'><b>{number}</b></font>", "boxb"),
-                P(title, "h2"),
+                Heading(f"{number}. {title}", "step"),
                 P(f"<font color='{label_color}'>{label}</font>", "small"),
             ]
         ],
@@ -419,6 +466,11 @@ def _footer(canvas, doc):
     canvas.setFillColor(INK_2)
     canvas.drawString(inch, 0.6 * inch, "SWMM Stormwater Model · project guide")
     canvas.drawRightString(letter[0] - inch, 0.6 * inch, f"Page {doc.page}")
+    if doc.page > 1:
+        canvas.setFillColor(ACCENT)
+        canvas.drawCentredString(letter[0] / 2, 0.6 * inch, "Contents")
+        box = (letter[0] / 2 - 30, 0.6 * inch - 6, letter[0] / 2 + 30, 0.6 * inch + 12)
+        canvas.linkAbsolute("Contents", "contents", box)
     canvas.restoreState()
 
 
@@ -966,6 +1018,8 @@ def story(demo: dict) -> list:
         PageBreak(),
     ]
 
+    s += contents()
+
     # Where it stands
     s += [
         P("Where the project stands", "h1"),
@@ -1413,7 +1467,7 @@ def main() -> None:
         author="SWMM Stormwater Model project",
         subject="How the project works and how it is built",
     )
-    doc.build(story(demo), onFirstPage=_footer, onLaterPages=_footer)
+    doc.multiBuild(story(demo), onFirstPage=_footer, onLaterPages=_footer)
     print(f"Wrote {OUT.relative_to(ROOT)}")
 
 
