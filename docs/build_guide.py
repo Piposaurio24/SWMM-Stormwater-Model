@@ -47,6 +47,7 @@ FIG_PROFILE = FIG_DIR / "guide_hgl_profile.png"
 FIG_STATES = FIG_DIR / "guide_pipe_states.png"
 FIG_SHORTLIST = FIG_DIR / "shortlist.png"  # drawn by src/shortlist.py
 FIG_AREA = FIG_DIR / "study_area.png"  # drawn by src/study_map.py
+FIG_SUBS = FIG_DIR / "subcatchments.png"  # drawn by src/subcatchments.py
 REPO = "https://github.com/Piposaurio24/SWMM-Stormwater-Model"
 BOARD = "https://claude.ai/artifact/BbD9bTf1zfG4FCvD5AxyTP"
 
@@ -384,9 +385,9 @@ def listing(text: str) -> Paragraph:
 def pipeline_diagram() -> Table:
     boxes = [  # (name, description, built yet?)
         ("Data", "Pipes, terrain,<br/>paved area", True),
-        ("Clean", "Fix gaps,<br/>log each fix", False),
+        ("Clean", "Fix gaps,<br/>log each fix", True),
         ("Hydrology", "CUHP flows<br/>per storm", False),
-        ("Build", "Write the<br/>.inp file", False),
+        ("Build", "Write the<br/>.inp file", True),
         ("Run", "SWMM through<br/>pyswmm", False),
         ("Report", "Checks, tables,<br/>maps, memo", False),
     ]
@@ -511,8 +512,8 @@ STAGES = [
                     "Raw data stays out of Git.",
                     "<b>Tests:</b> the network trace, the choice of pipes, and that the fixes leave no gap, no uphill "
                     "pipe and none above the ground. A fix stops with an error if the city's value has changed.",
-                    "<b>Finding:</b> the city's impervious surface layer refused every search by location. Step 6 needs "
-                    "it; the sub-basin percentages and NLCD are the fallback.",
+                    "<b>Finding:</b> the city's impervious surface layer refuses to return records by location. "
+                    f"{code('src/download_surface.py')} reads all million by number instead and keeps the ones nearby.",
                 ],
             ),
         ],
@@ -583,15 +584,31 @@ STAGES = [
             (
                 6,
                 "Delineate sub-catchments",
-                "planned",
+                "done",
                 "Divide the study area into the pieces of ground that drain to each inlet or group of inlets.",
                 [
-                    "Draw them from the terrain and the street layout. In a city, curbs and streets steer water as "
-                    "much as the ground slope does, so check the result by eye.",
-                    "Give each one its area, percent impervious, slope and flow length, and link it to its node.",
-                    "Their total area must match the study area.",
-                    "<b>Size matters:</b> Denver's manual warns that very large sub-catchments can underestimate "
-                    "peaks and very small ones can overestimate them.",
+                    f"<b>Result:</b> {code('src/subcatchments.py')} draws 81 sub-catchments of 5 to 15.5 acres, 622 acres in "
+                    "all. Each has its area, percent impervious, slope and flow length. The map is below.",
+                    "<b>How:</b> every square metre of the terrain goes to the inlet its water reaches first. Each inlet is then "
+                    "followed through the pipes to the outfall, and neighbours are grouped until they make at least 5 acres.",
+                    "<b>Check on the area:</b> 604 acres agree with the city's own sub-basins. 32 more are only in the "
+                    "city's and 18 only in ours, mostly along the edges.",
+                    f"<b>Link to the model:</b> {code('data/processed/loads.csv')} says which of 156 modelled nodes receive each "
+                    "sub-catchment's flow, and what share.",
+                    "<b>Impervious: 61%,</b> measured from the city's map of roofs, streets, parking and walks. The city's "
+                    "planning figures average 53%. Ours is higher in 14 of the 15 sub-basins, so it will give more runoff.",
+                    "<b>Pitfall:</b> the city's server sends the holes in large street polygons as solid pieces, which paved "
+                    "whole blocks and first gave 81%. The comparison with the city's figures caught it. The download now "
+                    "restores the holes and checks every shape's area.",
+                    "<b>Watch manhole 12037:</b> 87 acres reach it through small pipes that are not modelled, and the pipe "
+                    "leaving it is only 15 in. The model puts all that water in at one point, so flooding there may really be "
+                    "spread over the streets above.",
+                    "<b>Private drains:</b> 43 inlets in the area drain back to the ground or to a dead end. Their water is taken to "
+                    "run on to the next inlet.",
+                    "<b>Flow length</b> follows streets running north-south and east-west, then the pipes. It decides how "
+                    "sharp the peaks are, so the hand checks in step 9 matter.",
+                    "<b>Still open:</b> Denver warns that sub-catchment size affects peaks. That can only be tested once "
+                    "there is runoff, so it moves to step 9.",
                 ],
             ),
         ],
@@ -603,7 +620,7 @@ STAGES = [
                 "No unconnected nodes",
                 "Sub-catchment map done",
             ],
-            "Where it stands: the first three are met. The sub-catchments are next.",
+            "Where it stands: met.",
         ),
     },
     {
@@ -646,6 +663,7 @@ STAGES = [
                     "method up to about 90 acres.",
                     "Runoff volume against rainfall depth × impervious area.",
                     "Explain any gap over about 20%.",
+                    "Repeat with larger and smaller sub-catchments, to see how much their size changes the peaks.",
                 ],
             ),
         ],
@@ -778,8 +796,9 @@ STAGES = [
 NEXT_ACTIONS = [
     "<b>Ask Denver Wastewater for the as-built drawings</b> of the trunk line from manhole 16775 to the outfall "
     "(17908). They would settle the drop shaft and the last pipe, the least certain numbers in the model.",
-    "<b>Draw the sub-catchments (step 6)</b>: the ground that drains to each inlet or group of inlets. It is the last "
-    "part of Checkpoint 2.",
+    "<b>Read the CUHP manual</b> and the runoff part of the MHFD manual (left over from step 1).",
+    "<b>Prepare the CUHP inputs (step 7)</b>: one row per sub-catchment, plus soil type and the design rainfall. Then run "
+    "the workbook by hand in Excel and save its hydrographs in the repository.",
 ]
 
 
@@ -791,7 +810,7 @@ def study_area_figure() -> list:
                 Image(str(FIG_AREA), width=6.5 * inch, height=6.5 * inch * _aspect(FIG_AREA)),
                 P(
                     "West Highland: the 224 pipes to model, the inlets and the outfall. The dashed line is a first "
-                    "boundary from the city's sub-basins (636 acres); step 6 draws the real one.",
+                    "boundary from the city's sub-basins (636 acres); step 6 draws the real one, further on.",
                     "small",
                 ),
                 table(
@@ -803,6 +822,23 @@ def study_area_figure() -> list:
                         ["Manholes with the way out higher than the way in", "14", "7, kept as recorded"],
                     ],
                     [3.5 * inch, 1.2 * inch, 1.8 * inch],
+                ),
+            ]
+        ),
+        Spacer(1, 10),
+    ]
+
+
+def subcatchment_figure() -> list:
+    """The ground that drains to the modelled pipes."""
+    return [
+        KeepTogether(
+            [
+                Image(str(FIG_SUBS), width=6.5 * inch, height=6.5 * inch * _aspect(FIG_SUBS)),
+                P(
+                    "The 81 sub-catchments, by how much of each is roof or pavement. The palest is a park; the darkest are "
+                    "mostly mixed-use, office and shopping blocks. White is ground that drains elsewhere.",
+                    "small",
                 ),
             ]
         ),
@@ -898,7 +934,7 @@ def story(demo: dict) -> list:
         P("SWMM Stormwater Model", "title"),
         P("A guide to what the project does, why, and how it is built", "subtitle"),
         P(
-            f"Status: just started · {done} of {len(all_steps)} steps done, {in_progress} in progress · "
+            f"Status: in progress · {done} of {len(all_steps)} steps done, {in_progress} in progress · "
             f"{today:%B} {today.day}, {today.year}",
             "subtitle",
         ),
@@ -928,7 +964,8 @@ def story(demo: dict) -> list:
         callout(
             "<b>Started on December 23, 2026.</b> The study area is West Highland: 224 pipes draining to one outfall "
             "on the South Platte River. Its records have been checked, corrected and turned into a clean, connected network (step 4). "
-            "Stage 1 is complete apart from some reading. The SWMM model of the pipes runs and passes its steady-flow test (step 5). No storm has been run yet."
+            "Stage 1 is complete apart from some reading. The SWMM model of the pipes runs and passes its steady-flow test (step 5). "
+            "The ground is divided into 81 sub-catchments (step 6), which completes Stage 2. No storm has been run yet."
         ),
         Spacer(1, 6),
         P("What to do next", "h2"),
@@ -1082,19 +1119,19 @@ def story(demo: dict) -> list:
                 [
                     "Data",
                     "Download pipes, manholes, inlets, terrain and impervious area for the study area.",
-                    "src/download_city.py<br/>src/download_terrain.py",
+                    "src/download_city.py<br/>src/download_terrain.py<br/>src/download_surface.py",
                     "2–3",
                 ],
                 [
                     "Clean",
                     "Connect the network, fill the gaps by stated rules and log every change.",
-                    "src/clean.py",
+                    "src/clean_network.py",
                     "4",
                 ],
                 [
                     "Hydrology",
                     "Delineate sub-catchments, run CUHP and check its flows by hand methods.",
-                    "src/catchments.py<br/>src/hydrographs.py",
+                    "src/subcatchments.py<br/>src/hydrographs.py",
                     "6–9",
                 ],
                 ["Build", "Write the SWMM input file and check it.", "src/build_model.py", "5, 8"],
@@ -1213,6 +1250,8 @@ def story(demo: dict) -> list:
             s += block
             if number == 2:
                 s += pipe_data_table() + shortlist_table() + study_area_figure()
+            if number == 6:
+                s += subcatchment_figure()
         s += checkpoint(*stage["checkpoint"])
 
     # 5. Running it
@@ -1235,6 +1274,8 @@ python src/download_terrain.py    # USGS terrain for the area
 python src/network_checks.py      # gaps, before and after the fixes
 python src/clean_network.py       # the clean network and its log of fixes
 python src/build_model.py         # the SWMM model and its steady test
+python src/download_surface.py    # pavement, land use, inlets: 2 minutes
+python src/subcatchments.py       # the ground draining to each inlet
 pytest                            # run the tests
 python docs/build_guide.py        # runs the demo network, rebuilds this guide
 """
@@ -1272,7 +1313,7 @@ with Simulation("model/steady_test.inp") as sim:
                         ["model/", "The SWMM input files, written by the code", "Started"],
                         [
                             "src/",
-                            "The pipeline's code; so far the downloads, the shortlist, the study area and its checks",
+                            "The pipeline's code; so far the downloads, the study area, the clean network, the SWMM model and the sub-catchments",
                             "Started",
                         ],
                         ["notebooks/", "Exploration and demonstrations", "Planned"],

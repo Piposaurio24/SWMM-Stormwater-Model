@@ -56,7 +56,16 @@ So the proposal is a **drop shaft of about 26 ft** at manhole 16775, then an eve
 - **The last pipe before the river.** The records give it (24202STGM, 0.5% slope) about a third of the capacity of the pipe above it (24247STGM, 2.7%). But manhole 17695, between them, lists 5,187.31 ft where both pipes say 5,181.51. The pipe values are kept because their recorded slopes agree. If the manhole is right, the last pipe is much steeper and carries far more. **The drawings should be requested as far as the outfall**, not only to manhole 17252.
 - **Pipes that shrink.** 22 pipes are smaller than the one above them, and 12 of those also carry less when full. They may be real bottlenecks or wrong sizes, so check them before trusting any flooding just upstream. The sharpest: 21174STGM (21 to 15 in), 23587STGM (36 to 24 in) and 21214STGM (30 to 20 in).
 - **Manhole 748306:** the city's ground is 4.7 ft below the lidar. Kept as recorded.
-- **Pavement.** The city's impervious surface layer refused every search by location on December 23, 2026. It is needed in step 6. The sub-basins carry a percentage each, and NLCD is the fallback.
+- **Manhole 12037.** 87 acres reach it through small pipes that aren't modelled, and the pipe leaving it is 15 in. The model puts all that water in at one manhole, so flooding there may really be spread over the streets above. Modelling the small pipes would settle it, but their records are poor.
+
+## The ground and the pavement (step 6)
+
+- **Pavement layer.** The city's server won't return this layer by location, so the script reads all million records by number and keeps those nearby. It also sends the holes in large street polygons as solid pieces, which paves whole blocks: a first run gave 81% impervious. The script restores the holes and checks each shape's area against the direction its outlines are drawn in. The layer's own area field is no use as a check, because on 8 shapes it leaves the holes in.
+- **Percent impervious.** We measure 61%. The city's planning figures average 53%, and ours is higher in 14 of its 15 sub-basins. Ours is kept because it is measured, but it gives more runoff, so it belongs in the sensitivity tests.
+- **Side pipes that join partway along a pipe.** Many inlets connect where the map has no manhole. Their water enters at the upper end of the pipe they join.
+- **Inlets that lead nowhere.** 43 inlets in the area drain back to the ground or to a dead end on the map. Their water is taken to run on to the next inlet.
+- **Edges.** 32 acres of the city's sub-basins drain elsewhere by our reckoning, and 18 acres outside them drain in.
+- **Every inlet is assumed to take all the water that reaches it.** In a large storm some would run past, along the street.
 
 ## Checked and fine
 

@@ -13,4 +13,5 @@ PyYAML==6.0.5
 reportlab==5.2.0
 requests==2.34.2
 ruff==0.17.8
+scikit-image==0.27.0rc1  # the first version with Python 3.15 wheels
 scipy==1.18.1

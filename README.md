@@ -6,13 +6,17 @@
 
 ![The study area: 224 modelled pipes draining to one outfall on the South Platte River](docs/figures/study_area.png)
 
-> **Status: in progress.** The study area is chosen and its pipe network cleaned. The SWMM model of the pipes runs and passes a steady-flow test, but no storm has been run yet, so there are no results. This is an academic study, not for design.
+> **Status: in progress.** The study area is chosen and its pipe network cleaned. The SWMM model of the pipes runs and passes a steady-flow test, and the ground is divided into sub-catchments, but no storm has been run yet, so there are no results. This is an academic study, not for design.
 
 ## The study area
 
 About 636 acres of West Highland, Highland and Jefferson Park, draining to the South Platte River through one outfall. It was chosen from the 16 Denver outfalls that serve 0.5–1 square mile, for its pipe records, its size and a flooding spot the city already lists.
 
 Of the 659 pipes in the network, 224 are modelled (8.1 miles): city pipes of 18 inches and larger, and the smaller ones between them and the outfall. 14 of them lacked an invert or a size, and others held values that can't be right. [data/proposed_fixes.csv](data/proposed_fixes.csv) lists every change with its rule, reason and confidence; [docs/data_gaps.md](docs/data_gaps.md) explains them.
+
+The ground is divided into 81 sub-catchments of 5 to 15.5 acres, by following each square metre of the terrain to an inlet and each inlet through the pipes. They are 61% impervious, measured from the city's map of roofs and pavement.
+
+![The 81 sub-catchments, shaded by percent impervious](docs/figures/subcatchments.png)
 
 ## Rebuild it
 
@@ -32,7 +36,9 @@ python src/download_terrain.py    # USGS 1 m terrain for the area
 python src/network_checks.py      # what is missing or wrong, before and after the fixes
 python src/clean_network.py       # apply the fixes, check the network, write it and a log
 python src/build_model.py         # write the SWMM model and test it with a steady flow
-python src/study_map.py           # the map above
+python src/download_surface.py    # pavement, land use and inlets, about 2 minutes
+python src/subcatchments.py       # divide the ground, measure it, link it to the pipes
+python src/study_map.py           # the first map above
 pytest
 ```
 
@@ -44,7 +50,7 @@ Denver updates its layers, so a later download can differ from the one used here
 |---|---|
 | `src/` | The pipeline |
 | `data/raw/` | Downloads, not in Git; the scripts fetch them again |
-| `data/processed/` | The study area's network as the city records it, the clean network, the log of fixes, and the ranking of outfalls |
+| `data/processed/` | The study area's network as the city records it, the clean network, the log of fixes, the sub-catchments and which nodes receive their flow (`loads.csv`), and the ranking of outfalls |
 | `data/proposed_fixes.csv` | Every change to the city's pipes and manholes, with its reason |
 | `model/` | The SWMM input files, written by `src/build_model.py`; not edited by hand |
 | `docs/` | The [project guide (PDF)](docs/SWMM_Stormwater_Model_project_guide.pdf), which explains the terms, the plan and progress; the [criteria](docs/criteria.md) the model is checked against; and the [data gaps](docs/data_gaps.md) |
@@ -52,7 +58,7 @@ Denver updates its layers, so a later download can differ from the one used here
 
 ## Sources
 
-Pipes, manholes, sub-basins and flooding locations: City and County of Denver, Department of Transportation and Infrastructure. Terrain: USGS 3D Elevation Program. Criteria: Denver's [Storm Drainage Design and Technical Criteria](https://www.denvergov.org/files/assets/public/v/3/doti/documents/standards/pwes-005.1-storm_drainage_design_and_technical_criteria.pdf) (April 2024).
+Pipes, manholes, inlets, sub-basins, flooding locations, impervious surfaces and land use: City and County of Denver, Department of Transportation and Infrastructure. Terrain: USGS 3D Elevation Program. Criteria: Denver's [Storm Drainage Design and Technical Criteria](https://www.denvergov.org/files/assets/public/v/3/doti/documents/standards/pwes-005.1-storm_drainage_design_and_technical_criteria.pdf) (April 2024).
 
 ## License
 

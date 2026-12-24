@@ -57,7 +57,7 @@ For a standard street (6 in curb, 2% cross slope), Table 7-5 limits the major st
 | i = 28.5 P₁ / (10 + Tc)^0.786 | For that cross-check: P₁ in inches, Tc in minutes, i in in/hr | 5-2 |
 | Time of concentration ≤ 10 min to the first design point | Applies to on-site analysis in urban areas | 6-3 |
 | No credit for private or on-site detention, or for water held behind embankments | Supports leaving out the private storage tanks | 3-7, 3-8, 6-3 |
-| Very large sub-catchments can hide peaks; very small ones can exaggerate them | Test the sub-catchment size in step 6 | 6-2 |
+| Very large sub-catchments can hide peaks; very small ones can exaggerate them | Test the sub-catchment size in step 9, once there is runoff | 6-2 |
 
 ## Energy losses
 
