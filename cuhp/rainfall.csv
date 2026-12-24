@@ -1,0 +1,8 @@
+return_period_yr,run,one_hour_in,six_hour_in,source
+2,1,0.83,1.26,"Denver criteria (2024), table 5-1"
+5,1,1.09,1.64,"Denver criteria (2024), table 5-1"
+10,1,1.33,1.99,"Denver criteria (2024), table 5-1"
+25,0,1.64,2.43,"NOAA Atlas 14 at 39.763, -105.020; not run"
+50,0,1.99,2.96,"Denver criteria (2024), table 5-1; not run"
+100,1,2.31,3.43,"Denver criteria (2024), table 5-1"
+500,0,3.04,4.49,"NOAA Atlas 14 at 39.763, -105.020; not run"

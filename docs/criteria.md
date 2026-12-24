@@ -72,11 +72,12 @@ Denver requires friction, expansion, contraction, bend and junction losses (p. 9
 1. **Which minor storm applies to a pipe that serves mixed land uses?** Denver's table goes by land use and doesn't say. We show the 2-year and 5-year results for every pipe, and judge it by the 5-year when more than half of the area it drains is commercial or industrial, or when it serves a sump.
 2. **Which storm is the "design storm" for the energy line?** The same minor storm as checks 1 and 2.
 
+**Settled for step 7.** Infiltration, depression storage and the time step come from the district's runoff chapter. The values and reasons are in [cuhp/README.md](../cuhp/README.md).
+
 ## Not settled by Denver's manual
 
 Denver refers to the Mile High Flood District's manual for these. They still have to be read there, before the step that uses them. (Pipe roughness is settled: the district's chapter on storm drains gives no value for each material, so the model keeps the SWMM manual's, listed in [data_gaps.md](data_gaps.md).)
 
 | Needed | For |
 |---|---|
-| Infiltration and depression storage values | Step 6, CUHP |
 | Water quality capture volume | Step 12, green infrastructure |

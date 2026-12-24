@@ -455,7 +455,8 @@ STAGES = [
                     "requires. Bends were added in step 5.",
                     "<b>Decided:</b> every pipe is shown for the 2- and 5-year storms, and judged by the 5-year if more than "
                     "half its area is commercial or industrial, or if it serves a sump. The energy line uses the same storm.",
-                    "<b>Still to do:</b> read the runoff part of the MHFD manual and the CUHP manual, before step 7.",
+                    "<b>Read for step 7:</b> the runoff chapter of the MHFD manual and the CUHP manual.",
+                    "<b>Still to do:</b> read the SWMM hydraulics reference, before step 10.",
                 ],
             ),
             (
@@ -629,12 +630,20 @@ STAGES = [
             (
                 7,
                 "CUHP hydrographs",
-                "planned",
+                "progress",
                 "Work out how much water each sub-catchment sends to the pipes over time in each design storm.",
                 [
-                    "Run MHFD's CUHP for each sub-catchment and storm, with the MHFD rain distribution and Denver's "
-                    "NOAA Atlas 14 depths (section 3).",
-                    "Export the hydrographs as a tidy CSV: storm, sub-catchment, time, flow.",
+                    f"<b>Ready to run:</b> {code('cuhp/fill_workbook.ps1')} fills MHFD's workbook with the 81 "
+                    f"sub-catchments and the four storms. {code('cuhp/README.md')} gives the steps in Excel.",
+                    f"<b>Still to do:</b> run it in Excel, then {code('python src/hydrographs.py')}. That checks the results and "
+                    "saves them as one table: storm, sub-catchment, minute, flow.",
+                    "<b>Rainfall:</b> Denver's own table, which its manual requires, spread over two hours in MHFD's pattern.",
+                    "<b>Soil:</b> the USDA survey puts 80% of the unpaved soil in group C and 17% in B. The model uses C: "
+                    "infiltration starts at 3.0 in/hr and falls to 0.5.",
+                    "<b>Time step:</b> 1 minute, which MHFD asks for below 90 acres.",
+                    "<b>Watch the shapes:</b> 56 sub-catchments are longer and narrower than MHFD likes, because they follow "
+                    "the pipes. It warns that this can make peaks too low, so step 9 must check them.",
+                    "<b>Pitfall:</b> Excel writes its user's name into every workbook. They stay out of the public repository.",
                     "<b>Finding:</b> CUHP is an Excel workbook (version 2.0.2), not a program Python can "
                     "call directly, and it writes an output file made for SWMM. That affects the goal of "
                     "rebuilding everything with one command; see “Decisions made”.",
@@ -796,9 +805,8 @@ STAGES = [
 NEXT_ACTIONS = [
     "<b>Ask Denver Wastewater for the as-built drawings</b> of the trunk line from manhole 16775 to the outfall "
     "(17908). They would settle the drop shaft and the last pipe, the least certain numbers in the model.",
-    "<b>Read the CUHP manual</b> and the runoff part of the MHFD manual (left over from step 1).",
-    "<b>Prepare the CUHP inputs (step 7)</b>: one row per sub-catchment, plus soil type and the design rainfall. Then run "
-    "the workbook by hand in Excel and save its hydrographs in the repository.",
+    f"<b>Run CUHP in Excel (step 7)</b>, following {code('cuhp/README.md')}. The workbook is filled in and ready.",
+    f"<b>Collect the results</b> with {code('python src/hydrographs.py')}, then load them into SWMM (step 8).",
 ]
 
 
@@ -965,7 +973,8 @@ def story(demo: dict) -> list:
             "<b>Started on December 23, 2026.</b> The study area is West Highland: 224 pipes draining to one outfall "
             "on the South Platte River. Its records have been checked, corrected and turned into a clean, connected network (step 4). "
             "Stage 1 is complete apart from some reading. The SWMM model of the pipes runs and passes its steady-flow test (step 5). "
-            "The ground is divided into 81 sub-catchments (step 6), which completes Stage 2. No storm has been run yet."
+            "The ground is divided into 81 sub-catchments (step 6), which completes Stage 2. "
+            "The CUHP workbook is filled in and waiting to be run (step 7). No storm has been run yet."
         ),
         Spacer(1, 6),
         P("What to do next", "h2"),
@@ -1131,7 +1140,7 @@ def story(demo: dict) -> list:
                 [
                     "Hydrology",
                     "Delineate sub-catchments, run CUHP and check its flows by hand methods.",
-                    "src/subcatchments.py<br/>src/hydrographs.py",
+                    "src/subcatchments.py<br/>src/cuhp_inputs.py<br/>src/hydrographs.py",
                     "6–9",
                 ],
                 ["Build", "Write the SWMM input file and check it.", "src/build_model.py", "5, 8"],
@@ -1276,6 +1285,9 @@ python src/clean_network.py       # the clean network and its log of fixes
 python src/build_model.py         # the SWMM model and its steady test
 python src/download_surface.py    # pavement, land use, inlets: 2 minutes
 python src/subcatchments.py       # the ground draining to each inlet
+python src/soils.py               # soil groups, from the USDA survey
+python src/cuhp_inputs.py         # then run CUHP: see cuhp/README.md
+python src/hydrographs.py         # check and save its results
 pytest                            # run the tests
 python docs/build_guide.py        # runs the demo network, rebuilds this guide
 """
@@ -1310,6 +1322,7 @@ with Simulation("model/steady_test.inp") as sim:
                             "The clean network, sub-catchments, CUHP hydrographs and the log of fixes",
                             "Started",
                         ],
+                        ["cuhp/", "The inputs for the CUHP workbook, and how to run it", "Started"],
                         ["model/", "The SWMM input files, written by the code", "Started"],
                         [
                             "src/",
@@ -1361,13 +1374,13 @@ with Simulation("model/steady_test.inp") as sim:
                         "2024. <link href='https://www.denvergov.org/files/assets/public/v/3/doti/documents/standards/"
                         "pwes-005.1-storm_drainage_design_and_technical_criteria.pdf' color='#257de0'>PDF</link>. "
                         "Source of the limits and rainfall in section 3.",
-                        "Mile High Flood District. <i>Urban Storm Drainage Criteria Manual</i>, Volumes 1–3. To be "
-                        "read in step 1.",
+                        "Mile High Flood District. <i>Urban Storm Drainage Criteria Manual</i>, Volumes 1–3. The "
+                        "runoff chapter (August 2018) sets the inputs of step 7.",
                         "Mile High Flood District. <i>Colorado Urban Hydrograph Procedure</i> workbook and manual. "
                         "<link href='https://mhfd.specialdistrict.org/hydrologic-and-hydraulic-software' "
                         "color='#257de0'>Software page</link>.",
                         "US EPA. <i>Storm Water Management Model Reference Manual, Volume II: Hydraulics</i>. To be "
-                        "read in step 1.",
+                        "read before step 10.",
                         "NOAA (2013). <i>Atlas 14: Precipitation-Frequency Atlas of the United States</i>, Volume 8, "
                         "Version 2.",
                         "City and County of Denver, Wastewater Management. Storm facility map layers "

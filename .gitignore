@@ -9,3 +9,6 @@ data/raw/
 *.out
 *.rpt
 .vscode/
+# CUHP workbooks: Excel puts the user's name in them, and the scripts rebuild what matters
+cuhp/*.xls*
+cuhp/*.txt
